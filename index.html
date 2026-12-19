@@ -1,13 +1,121 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>taskflow-kanban</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>База данных: Оптическое стекло</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+    <script>
+        if (!sessionStorage.getItem('loggedInUser')) {
+            window.location.href = 'login.html';
+        }
+    </script>
+
+    <header>
+        <h1>ОПТИЧЕСКОЕ СТЕКЛО</h1>
+        <h2>Вариант 1</h2>
+        <div class="user-info">
+            <span>Вы вошли как: <strong id="currentUser"></strong>
+                (<span id="currentRole"></span>)</span>
+            <button onclick="logout()" class="logout-btn">Выйти</button>
+        </div>
+    </header>
+
+    <main>
+
+        <section class="info-card">
+            <h3>Описание</h3>
+            <p><strong>Тип:</strong> Крон/Флинт</p>
+            <p><strong>Применение:</strong> Изготовление линз и призм для фотоаппаратов (потребительская электроника), оптика микроскопов и телескопов (научные исследования).</p>
+        </section>
+
+        <section class="data-grid">
+            <div class="card">
+                <h4>Показатель преломления (n_d)</h4>
+                <p class="value">1.45 – 1.95</p>
+                <p class="unit">Безразмерный</p>
+            </div>
+            <div class="card">
+                <h4>Число Аббе (V_d)</h4>
+                <p class="value">20 – 85</p>
+                <p class="unit">Безразмерный</p>
+            </div>
+            <div class="card">
+                <h4>Коэффициент пропускания</h4>
+                <p class="value">0.90 – 0.999</p>
+                <p class="unit">% или доли (на 10 мм)</p>
+            </div>
+            <div class="card">
+                <h4>ТКЛР (Темп. коэф. лин. расширения)</h4>
+                <p class="value">5×10⁻⁶ – 12×10⁻⁶</p>
+                <p class="unit">1/К</p>
+            </div>
+        </section>
+
+        <section class="table-section">
+            <h3>Таблица базы данных</h3>
+            <p class="hint" id="tableHint">Загрузка данных...</p>
+            <div class="table-wrapper">
+                <table id="dataTable">
+                    <thead>
+                        <tr>
+                            <th data-key="rowNumber" data-type="number">№</th>
+                            <th data-key="refractiveIndex" data-type="number">Показатель преломления (n_d) <span class="sort-icon">↕</span></th>
+                            <th data-key="abbeNumber" data-type="number">Число Аббе (V_d) <span class="sort-icon">↕</span></th>
+                            <th data-key="transmittance" data-type="number">Коэффициент пропускания <span class="sort-icon">↕</span></th>
+                            <th data-key="tklr" data-type="number">ТКЛР, ×10⁻⁵ (1/К) <span class="sort-icon">↕</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+            <div class="table-actions hidden" id="tableActions">
+                <button id="addRowBtn" class="action-btn add-btn">+ Добавить запись</button>
+            </div>
+        </section>
+
+        <section class="charts-container">
+            <h3>Визуализация значений</h3>
+            <div class="chart-wrapper">
+                <canvas id="chartRefractive"></canvas>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="chartAbbe"></canvas>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="chartTransmittance"></canvas>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="chartTklr"></canvas>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        window.USER_ROLE = sessionStorage.getItem('userRole') || 'user';
+
+        const currentUserSpan = document.getElementById('currentUser');
+        const currentRoleSpan = document.getElementById('currentRole');
+
+        if (currentUserSpan) {
+            currentUserSpan.textContent = sessionStorage.getItem('loggedInUser') || '';
+        }
+        if (currentRoleSpan) {
+            currentRoleSpan.textContent = window.USER_ROLE === 'admin' ? 'администратор' : 'пользователь';
+        }
+
+        function logout() {
+            sessionStorage.removeItem('loggedInUser');
+            sessionStorage.removeItem('userRole');
+            window.location.href = 'login.html';
+        }
+    </script>
+
+    <script src="script.js"></script>
+</body>
 </html>
